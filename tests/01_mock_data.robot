@@ -5,6 +5,13 @@ Test Setup        Open Mock Studio
 Test Teardown     Close Mock Studio
 
 *** Test Cases ***
+Removed Controls Are Not Rendered
+    [Tags]    mock-data    positive
+    Get Element Count    [data-testid="data-seed-input"]         ==    0
+    Get Element Count    [data-testid="paragraph-count-mode"]    ==    0
+    Get Element Count    [data-testid="paragraph-cut-mode"]      ==    0
+    Wait For Elements State    [data-testid="paragraph-mode-note"]    visible
+
 Generate Thai Personal Data With Valid Checksum
     [Tags]    mock-data    positive
     Select Data Language    th
@@ -22,7 +29,7 @@ Generate Thai Personal Data With Valid Checksum
         Verify Matches Regex        ${phone}      ^0[689]\\d{8}$
         Verify Thai ID Valid        ${thai_id}
         Verify Matches Regex        ${address}    \\d{5}$
-        Verify Char Length          ${para}       120    codeUnits
+        Verify Char Length          ${para}       120    graphemes
     END
 
 Generate English And Mixed Records With Hyphens
@@ -48,35 +55,23 @@ Generate English And Mixed Records With Hyphens
     Verify Thai Text Present    ${rec0}
     Verify Matches Regex        ${rec1}    ^[A-Za-z.\\s]+$
 
-Verify Range Paragraph Length With Word Safe Cut
+Verify Range Paragraph Length With Visible Characters
     [Tags]    mock-data    positive
-    Select Data Language    en
+    Select Data Language    th
     Fill Text    [data-testid="data-count-input"]    3
     Select Options By    [data-testid="paragraph-length-mode"]    value    range
     Fill Text    [data-testid="paragraph-min-length"]    50
     Fill Text    [data-testid="paragraph-max-length"]    100
-    Select Options By    [data-testid="paragraph-cut-mode"]    value    wordSafe
     Generate Mock Data
     FOR    ${i}    IN RANGE    3
         ${para}=    Get Record Field    ${i}    data-record-paragraph
-        Verify Char Length In Range    ${para}    50    100    codeUnits
+        Verify Char Length In Range    ${para}    50    100    graphemes
     END
 
-Verify Deterministic Seed And Export JSON CSV
+Export Valid JSON And CSV Files
     [Tags]    mock-data    positive
-    Fill Text    [data-testid="data-seed-input"]    rf-seed-77
     Fill Text    [data-testid="data-count-input"]    2
     Generate Mock Data
-    ${first_id}=    Get Record Field    0    data-record-thai-id
-
-    Select Data Language    en
-    Generate Mock Data
-
-    Select Data Language    th
-    Fill Text    [data-testid="data-seed-input"]    rf-seed-77
-    Generate Mock Data
-    ${second_id}=    Get Record Field    0    data-record-thai-id
-    Should Be Equal    ${first_id}    ${second_id}
 
     ${json_dl}=    Promise To Wait For Download
     Click    [data-testid="btn-export-json"]
@@ -107,20 +102,14 @@ Reject Invalid Record Count And Paragraph Range
     Generate Mock Data
     Get Text    [data-testid="data-error"]    contains    cannot be greater than maximum
 
-Support Single Character And Thai Combining Mark Ratio
+Support Single Visible Thai Character
     [Tags]    mock-data    edge
     Select Data Language    th
     Fill Text    [data-testid="data-count-input"]    1
     Fill Text    [data-testid="paragraph-exact-length"]    1
-    Select Options By    [data-testid="paragraph-count-mode"]    value    codeUnits
     Generate Mock Data
     ${one}=    Get Record Field    0    data-record-paragraph
-    Verify Char Length    ${one}    1    codeUnits
-
-    Fill Text    [data-testid="paragraph-exact-length"]    300
-    Generate Mock Data
-    ${badge}=    Get Record Field    0    data-record-char-count
-    Verify Displayed Char Count Ratio    ${badge}
+    Verify Char Length    ${one}    1    graphemes
 
 Enforce Min Max Field Lengths For Full Name Email Address
     [Tags]    mock-data    positive
@@ -140,10 +129,10 @@ Enforce Min Max Field Lengths For Full Name Email Address
         ${name}=       Get Record Field    ${i}    data-record-name
         ${email}=      Get Record Field    ${i}    data-record-email
         ${address}=    Get Record Field    ${i}    data-record-address
-        Verify Char Length In Range    ${name}       15    30    codeUnits
+        Verify Char Length In Range    ${name}       15    30    graphemes
         Verify Char Length In Range    ${email}      15    35    codeUnits
         Verify Matches Regex           ${email}      ^[a-z0-9]+([._-]?[a-z0-9]+)*@[a-z0-9-]+(\\.[a-z0-9-]+)+$
-        Verify Char Length In Range    ${address}    40    80    codeUnits
+        Verify Char Length In Range    ${address}    40    80    graphemes
     END
 
 Reject Invalid Field Length Controls
@@ -178,7 +167,7 @@ Support Exact Min Equals Max Field Lengths
     ${name}=       Get Record Field    0    data-record-name
     ${email}=      Get Record Field    0    data-record-email
     ${address}=    Get Record Field    0    data-record-address
-    Verify Char Length      ${name}       14    codeUnits
+    Verify Char Length      ${name}       14    graphemes
     Verify Char Length      ${email}      6     codeUnits
     Verify Matches Regex    ${email}      ^[a-z0-9]@[a-z0-9]\\.[a-z]{2}$
-    Verify Char Length      ${address}    25    codeUnits
+    Verify Char Length      ${address}    25    graphemes

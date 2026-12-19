@@ -45,13 +45,27 @@ class FileVerifier:
         if not re.search(r"[\u0E00-\u0E7F]", str(text)):
             raise AssertionError(f"Expected Thai characters in {text!r}, but found none.")
 
+    @staticmethod
+    def _count_visible_graphemes(text: str) -> int:
+        """Approximate V8 Intl.Segmenter('th', granularity='grapheme') cluster count."""
+        count = 0
+        for i, ch in enumerate(text):
+            cat = unicodedata.category(ch)
+            if cat in ("Mn", "Mc"):
+                continue
+            if i > 0 and ch == "\u0e33":
+                # Thai Sara Am combines with the preceding consonant/tone cluster in UAX #29
+                continue
+            count += 1
+        return count
+
     @keyword("Verify Char Length")
-    def verify_char_length(self, text: str, expected_len: int, mode: str = "codeUnits") -> None:
+    def verify_char_length(self, text: str, expected_len: int, mode: str = "graphemes") -> None:
         expected = int(expected_len)
         if mode == "codeUnits":
             actual = len(text.encode("utf-16-le")) // 2
         elif mode == "graphemes":
-            actual = sum(1 for ch in text if unicodedata.category(ch) != "Mn")
+            actual = self._count_visible_graphemes(text)
         else:
             raise ValueError(f"Unsupported count mode: {mode}")
         if actual != expected:
@@ -61,13 +75,13 @@ class FileVerifier:
 
     @keyword("Verify Char Length In Range")
     def verify_char_length_in_range(
-        self, text: str, min_len: int, max_len: int, mode: str = "codeUnits"
+        self, text: str, min_len: int, max_len: int, mode: str = "graphemes"
     ) -> None:
         min_v, max_v = int(min_len), int(max_len)
         if mode == "codeUnits":
             actual = len(text.encode("utf-16-le")) // 2
         else:
-            actual = sum(1 for ch in text if unicodedata.category(ch) != "Mn")
+            actual = self._count_visible_graphemes(text)
         if not (min_v <= actual <= max_v):
             raise AssertionError(
                 f"Expected length in [{min_v}, {max_v}] ({mode}), got {actual}."
