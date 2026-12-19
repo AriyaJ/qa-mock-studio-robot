@@ -103,3 +103,30 @@ Verify Single Unit Boundaries And 150 MB Max PDF
     ${max_pdf}=    Download Mock File
     Verify File Exact Size And Hex Header    ${max_pdf}    157286400    255044462d    %%EOF
     Remove File If Exists    ${max_pdf}
+
+Document Specification Updates Live And Filters Selected Format
+    [Tags]    mock-file    positive
+    Switch To Tab    file
+    Select Options By    [data-testid="file-type-select"]    value    pdf
+    Wait For Elements State    [data-testid="spec-card-pdf"]     visible
+    Get Element Count          [data-testid="spec-card-xlsx"]    ==    0
+    Get Element Count          [data-testid="spec-card-docx"]    ==    0
+    Fill Text    [data-testid="file-name-input"]    rf-live
+    Fill Text    [data-testid="file-pages-input"]   7
+    Get Text     [data-testid="spec-filename"]      ==    rf-live.pdf
+    Get Text     [data-testid="spec-structure"]     contains    7 page(s)
+
+    Select Options By    [data-testid="file-type-select"]    value    xlsx
+    Wait For Elements State    [data-testid="spec-card-xlsx"]    visible
+    Get Element Count          [data-testid="spec-card-pdf"]     ==    0
+    Get Element Count          [data-testid="spec-card-docx"]    ==    0
+    Fill Text    [data-testid="file-sheets-input"]    3
+    Fill Text    [data-testid="file-rows-input"]      10
+    Get Text     [data-testid="spec-filename"]        ==    rf-live.xlsx
+    Get Text     [data-testid="spec-structure"]       contains    3 sheet(s) × 10 row(s)
+
+    Select Options By    [data-testid="file-type-select"]    value    docx
+    Wait For Elements State    [data-testid="spec-card-docx"]    visible
+    Get Element Count          [data-testid="spec-card-pdf"]     ==    0
+    Get Element Count          [data-testid="spec-card-xlsx"]    ==    0
+    Get Text     [data-testid="spec-filename"]        ==    rf-live.docx
