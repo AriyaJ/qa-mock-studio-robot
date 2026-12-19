@@ -195,3 +195,39 @@ Generate BVA Out Of Range Edge Cases At Position 1 And 2
     Verify Char Length    ${n4}    8    graphemes
     Get Text    [data-testid="data-record-card-0"] [data-testid="data-record-bva-badge"]    contains    Min−1
     Get Text    [data-testid="data-record-card-1"] [data-testid="data-record-bva-badge"]    contains    Max+1
+
+Verify Three Column Equal Size BVA Layout With Scrollbars And Independent Numbering
+    [Tags]    mock-data    bva    positive
+    Set Viewport Size    1920    1080
+    Check Checkbox    [data-testid="fullname-length-enable"]
+    Fill Text         [data-testid="fullname-min-length"]    20
+    Fill Text         [data-testid="fullname-max-length"]    50
+    Generate Mock Data
+    Wait For Elements State    [data-testid="data-inrange-section"]    visible
+    Wait For Elements State    [data-testid="data-bva-section"]        visible
+
+    Get Text    [data-testid="data-inrange-section"] .record-index >> nth=0    ==    \#1
+    Get Text    [data-testid="data-bva-section"] .record-index >> nth=0        ==    \#1
+
+    ${layout}=    Evaluate JavaScript    body
+    ...    () => {
+    ...      const left = document.querySelector('[data-testid="panel-mock-data"] .config-card').getBoundingClientRect();
+    ...      const mid = document.querySelector('[data-testid="data-inrange-section"]').getBoundingClientRect();
+    ...      const right = document.querySelector('[data-testid="data-bva-section"]').getBoundingClientRect();
+    ...      const midList = document.querySelector('[data-testid="data-inrange-section"] .records-list');
+    ...      const rightList = document.querySelector('[data-testid="data-bva-section"] .records-list');
+    ...      return {
+    ...        widthDiff: Math.max(Math.abs(left.width - mid.width), Math.abs(mid.width - right.width)),
+    ...        heightDiff: Math.max(Math.abs(left.height - mid.height), Math.abs(left.height - right.height)),
+    ...        leftLtMid: left.x < mid.x,
+    ...        midLtRight: mid.x < right.x,
+    ...        midScrollOk: getComputedStyle(midList).overflowY === 'auto' && midList.scrollHeight > midList.clientHeight,
+    ...        rightScrollOk: getComputedStyle(rightList).overflowY === 'auto' && rightList.scrollHeight > rightList.clientHeight,
+    ...      };
+    ...    }
+    Should Be True    ${layout}[widthDiff] <= 1
+    Should Be True    ${layout}[heightDiff] <= 1
+    Should Be True    ${layout}[leftLtMid]
+    Should Be True    ${layout}[midLtRight]
+    Should Be True    ${layout}[midScrollOk]
+    Should Be True    ${layout}[rightScrollOk]

@@ -187,6 +187,40 @@ class FileVerifier:
                 raise AssertionError(
                     f"Expected Thai text inside PDF page 1, extracted: {first_text[:120]!r}"
                 )
+            # Verify Sarabun GSUB combining glyphs are mapped in CIDFontType2 /W with width 0
+            resources = reader.pages[0].get("/Resources")
+            if resources is None:
+                raise AssertionError("PDF page 1 is missing /Resources.")
+            fonts = resources.get_object().get("/Font")
+            if fonts is None:
+                raise AssertionError("PDF page 1 is missing /Font dictionary.")
+            cid_font = None
+            for font_ref in fonts.get_object().values():
+                font_obj = font_ref.get_object()
+                descendants = font_obj.get("/DescendantFonts")
+                if descendants:
+                    candidate = descendants.get_object()[0].get_object()
+                    if candidate.get("/Subtype") == "/CIDFontType2":
+                        cid_font = candidate
+                        break
+            if cid_font is None:
+                raise AssertionError("PDF page 1 is missing CIDFontType2 descendant font.")
+            w_arr = cid_font.get("/W")
+            if w_arr is None:
+                raise AssertionError("PDF CIDFontType2 is missing /W widths array.")
+            w_obj = w_arr.get_object()
+            start_gid = int(w_obj[0])
+            widths_list = list(w_obj[1].get_object()) if hasattr(w_obj[1], "get_object") else list(w_obj[1])
+            if start_gid != 0 or len(widths_list) != 777:
+                raise AssertionError(
+                    f"Expected /W starting at 0 with 777 entries, got start={start_gid}, len={len(widths_list)}"
+                )
+            for gid in (736, 739, 750, 761, 762):
+                width_val = float(widths_list[gid])
+                if width_val != 0.0:
+                    raise AssertionError(
+                        f"Expected Thai GSUB combining glyph {gid} width 0, got {width_val}"
+                    )
         return actual_size
 
     @keyword("Verify Excel File")
