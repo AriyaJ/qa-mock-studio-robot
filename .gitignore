@@ -1,0 +1,12 @@
+.venv/
+venv/
+results/
+downloads/
+__pycache__/
+*.pyc
+log.html
+report.html
+output.xml
+*.log
+.DS_Store
+Thumbs.db
