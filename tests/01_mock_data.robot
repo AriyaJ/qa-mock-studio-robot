@@ -121,3 +121,64 @@ Support Single Character And Thai Combining Mark Ratio
     Generate Mock Data
     ${badge}=    Get Record Field    0    data-record-char-count
     Verify Displayed Char Count Ratio    ${badge}
+
+Enforce Min Max Field Lengths For Full Name Email Address
+    [Tags]    mock-data    positive
+    Select Data Language    th
+    Fill Text    [data-testid="data-count-input"]    4
+    Check Checkbox    [data-testid="fullname-length-enable"]
+    Fill Text         [data-testid="fullname-min-length"]    15
+    Fill Text         [data-testid="fullname-max-length"]    30
+    Check Checkbox    [data-testid="email-length-enable"]
+    Fill Text         [data-testid="email-min-length"]       15
+    Fill Text         [data-testid="email-max-length"]       35
+    Check Checkbox    [data-testid="address-length-enable"]
+    Fill Text         [data-testid="address-min-length"]     40
+    Fill Text         [data-testid="address-max-length"]     80
+    Generate Mock Data
+    FOR    ${i}    IN RANGE    4
+        ${name}=       Get Record Field    ${i}    data-record-name
+        ${email}=      Get Record Field    ${i}    data-record-email
+        ${address}=    Get Record Field    ${i}    data-record-address
+        Verify Char Length In Range    ${name}       15    30    codeUnits
+        Verify Char Length In Range    ${email}      15    35    codeUnits
+        Verify Matches Regex           ${email}      ^[a-z0-9]+([._-]?[a-z0-9]+)*@[a-z0-9-]+(\\.[a-z0-9-]+)+$
+        Verify Char Length In Range    ${address}    40    80    codeUnits
+    END
+
+Reject Invalid Field Length Controls
+    [Tags]    mock-data    negative
+    Check Checkbox    [data-testid="fullname-length-enable"]
+    Fill Text         [data-testid="fullname-min-length"]    40
+    Fill Text         [data-testid="fullname-max-length"]    10
+    Generate Mock Data
+    Get Text    [data-testid="data-error"]    contains    Full Name minimum length cannot be greater than maximum
+    Uncheck Checkbox    [data-testid="fullname-length-enable"]
+
+    Check Checkbox    [data-testid="email-length-enable"]
+    Fill Text         [data-testid="email-min-length"]    5
+    Fill Text         [data-testid="email-max-length"]    40
+    Generate Mock Data
+    Get Text    [data-testid="data-error"]    contains    between 6 and 254
+
+Support Exact Min Equals Max Field Lengths
+    [Tags]    mock-data    edge
+    Select Data Language    en
+    Fill Text    [data-testid="data-count-input"]    2
+    Check Checkbox    [data-testid="fullname-length-enable"]
+    Fill Text         [data-testid="fullname-min-length"]    14
+    Fill Text         [data-testid="fullname-max-length"]    14
+    Check Checkbox    [data-testid="email-length-enable"]
+    Fill Text         [data-testid="email-min-length"]       6
+    Fill Text         [data-testid="email-max-length"]       6
+    Check Checkbox    [data-testid="address-length-enable"]
+    Fill Text         [data-testid="address-min-length"]     25
+    Fill Text         [data-testid="address-max-length"]     25
+    Generate Mock Data
+    ${name}=       Get Record Field    0    data-record-name
+    ${email}=      Get Record Field    0    data-record-email
+    ${address}=    Get Record Field    0    data-record-address
+    Verify Char Length      ${name}       14    codeUnits
+    Verify Char Length      ${email}      6     codeUnits
+    Verify Matches Regex    ${email}      ^[a-z0-9]@[a-z0-9]\\.[a-z]{2}$
+    Verify Char Length      ${address}    25    codeUnits
