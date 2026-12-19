@@ -1,5 +1,5 @@
 *** Settings ***
-Library    Browser
+Library    Browser    enable_playwright_debug=disabled
 Library    ../libraries/FileVerifier.py
 
 *** Variables ***
