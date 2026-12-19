@@ -114,7 +114,7 @@ Support Single Visible Thai Character
 Enforce Min Max Field Lengths For Full Name Email Address
     [Tags]    mock-data    positive
     Select Data Language    th
-    Fill Text    [data-testid="data-count-input"]    4
+    Uncheck Checkbox    [data-testid="field-bva-edge-toggle"]
     Check Checkbox    [data-testid="fullname-length-enable"]
     Fill Text         [data-testid="fullname-min-length"]    15
     Fill Text         [data-testid="fullname-max-length"]    30
@@ -124,6 +124,7 @@ Enforce Min Max Field Lengths For Full Name Email Address
     Check Checkbox    [data-testid="address-length-enable"]
     Fill Text         [data-testid="address-min-length"]     40
     Fill Text         [data-testid="address-max-length"]     80
+    Fill Text         [data-testid="data-count-input"]       4
     Generate Mock Data
     FOR    ${i}    IN RANGE    4
         ${name}=       Get Record Field    ${i}    data-record-name
@@ -153,7 +154,7 @@ Reject Invalid Field Length Controls
 Support Exact Min Equals Max Field Lengths
     [Tags]    mock-data    edge
     Select Data Language    en
-    Fill Text    [data-testid="data-count-input"]    2
+    Uncheck Checkbox    [data-testid="field-bva-edge-toggle"]
     Check Checkbox    [data-testid="fullname-length-enable"]
     Fill Text         [data-testid="fullname-min-length"]    14
     Fill Text         [data-testid="fullname-max-length"]    14
@@ -163,6 +164,7 @@ Support Exact Min Equals Max Field Lengths
     Check Checkbox    [data-testid="address-length-enable"]
     Fill Text         [data-testid="address-min-length"]     25
     Fill Text         [data-testid="address-max-length"]     25
+    Fill Text         [data-testid="data-count-input"]       2
     Generate Mock Data
     ${name}=       Get Record Field    0    data-record-name
     ${email}=      Get Record Field    0    data-record-email
@@ -171,3 +173,25 @@ Support Exact Min Equals Max Field Lengths
     Verify Char Length      ${email}      6     codeUnits
     Verify Matches Regex    ${email}      ^[a-z0-9]@[a-z0-9]\\.[a-z]{2}$
     Verify Char Length      ${address}    25    graphemes
+
+Generate BVA Out Of Range Edge Cases At Position 1 And 2
+    [Tags]    mock-data    bva    positive
+    Select Data Language    th
+    Check Checkbox    [data-testid="fullname-length-enable"]
+    Fill Text         [data-testid="fullname-min-length"]    6
+    Fill Text         [data-testid="fullname-max-length"]    8
+    Get Property      [data-testid="data-count-input"]    value    ==    5
+    Generate Mock Data
+
+    ${n0}=    Get Record Field    0    data-record-name
+    ${n1}=    Get Record Field    1    data-record-name
+    ${n2}=    Get Record Field    2    data-record-name
+    ${n3}=    Get Record Field    3    data-record-name
+    ${n4}=    Get Record Field    4    data-record-name
+    Verify Char Length    ${n0}    5    graphemes
+    Verify Char Length    ${n1}    9    graphemes
+    Verify Char Length    ${n2}    6    graphemes
+    Verify Char Length    ${n3}    7    graphemes
+    Verify Char Length    ${n4}    8    graphemes
+    Get Text    [data-testid="data-record-card-0"] [data-testid="data-record-bva-badge"]    contains    Min−1
+    Get Text    [data-testid="data-record-card-1"] [data-testid="data-record-bva-badge"]    contains    Max+1
