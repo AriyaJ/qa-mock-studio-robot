@@ -10,7 +10,7 @@ on:
       base_url:
         description: 'Target QA Mock Studio URL'
         required: false
-        default: 'https://your-app.vercel.app'
+        default: 'https://qa-mock-studio-web.vercel.app'
 
 jobs:
   robot:
@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: rfbrowser init chromium --with-deps
-      - run: robot --outputdir results --variable BASE_URL:${{ github.event.inputs.base_url || vars.BASE_URL || 'http://127.0.0.1:4173' }} tests/
+      - run: robot --outputdir results --variable BASE_URL:${{ github.event.inputs.base_url || vars.BASE_URL || 'https://qa-mock-studio-web.vercel.app' }} tests/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
